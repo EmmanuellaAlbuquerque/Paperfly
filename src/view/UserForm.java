@@ -1,7 +1,6 @@
 package view;
 import java.util.*;
 
-import javax.lang.model.util.ElementScanner6;
 
 import business.authentication.GmailAuthenticationAdapter;
 import business.authentication.LinkedinAuthenticationAdapter;
