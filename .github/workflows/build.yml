@@ -1,0 +1,35 @@
+name: build
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    name: Build e testes (JDK 21)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+          cache: maven
+
+      - name: Compilar, testar e empacotar
+        run: mvn --batch-mode --no-transfer-progress clean package
+
+      # Sem isso, um teste vermelho no CI só mostra o resumo; o relatório diz
+      # qual asserção falhou e com que valor.
+      - name: Guardar relatórios de teste quando falhar
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/
+          retention-days: 7
