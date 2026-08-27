@@ -9,7 +9,7 @@ public class User implements Serializable, Comparable<User>, IUser {
   private String login;
   private String password;
   private Date birthDate;
-  private ArrayList<Salary> salary = new ArrayList<Salary>();
+  private ArrayList<Salary> salaries = new ArrayList<Salary>();
   private String kindVacation;
 
   public User(String kindVacation, String login, String password, Date birthDate) {
@@ -68,21 +68,21 @@ public class User implements Serializable, Comparable<User>, IUser {
   @Override
   public String toString() {
     return ("Login: " + getLogin() + " Password: " + getPassword() + " Birth date: " + getBirthDate().showDate()
-        + " Salary: " + getSalary());
+        + " Salary: " + getSalaries());
   }
 
   /**
-   * @return ArrayList<Salary> return the salary
+   * @return ArrayList<Salary> return the salaries
    */
-  public ArrayList<Salary> getSalary() {
-    return salary;
+  public ArrayList<Salary> getSalaries() {
+    return salaries;
   }
 
   /**
-   * @param salary the salary to set
+   * @param salaries the salaries to set
    */
-  public void setSalary(ArrayList<Salary> salary) {
-    this.salary = salary;
+  public void setSalaries(ArrayList<Salary> salaries) {
+    this.salaries = salaries;
   }
 
  

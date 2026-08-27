@@ -32,14 +32,14 @@ public class CompanyFacade {
   public void registerNewSalary(String login, Salary salary) {
     User user = userController.containsLogin(login);
     if (user != null) {
-      if (user.getSalary() != null) {
-        user.getSalary().forEach((historySalary) -> {
+      if (user.getSalaries() != null) {
+        user.getSalaries().forEach((historySalary) -> {
           salaryController.add(historySalary);
         });
       }
       salaryController.add(salary);
       salaryController.listAll();
-      user.setSalary(salaryController.getSalaries());
+      user.setSalaries(salaryController.getSalaries());
       userController.getDbConnection().saveInDatabase(userController.getUsers(), "database-users.bin");
     }
     else {

@@ -1,7 +1,5 @@
 package business.model;
 
-import java.util.ArrayList;
-
 public class Employee extends User {
 
 	private static final long serialVersionUID = 1L;
@@ -9,7 +7,6 @@ public class Employee extends User {
 	private String address;
 	private String email;
 	private String phone;
-	private ArrayList<Salary> salaries = new ArrayList<Salary>();
 	/** Saldo do banco de horas: positivo e hora extra, negativo e hora devida. */
 	private int bankOfHours;
 
@@ -91,20 +88,6 @@ public class Employee extends User {
 			this.bankOfHours = bankOfHours;
 	}
 
-	/**
-	 * @return ArrayList<Salary> return the salaries
-	 */
-	public ArrayList<Salary> getSalaries() {
-			return salaries;
-	}
-
-	/**
-	 * @param salaries the salaries to set
-	 */
-	public void setSalaries(ArrayList<Salary> salaries) {
-			this.salaries = salaries;
-	}
-
 	@Override
   public String toString() {
 		return ("Login: " + getLogin() 
@@ -117,10 +100,12 @@ public class Employee extends User {
 		+ getAddress()
 		+ " Email: " 
 		+ getEmail()
-		+ "Phone: " 
+		+ " Phone: " 
 		+ getPhone() 
+		+ " Bank of hours: "
+		+ getBankOfHours()
 		+ " Salary: " 
-		+ getSalary());
+		+ getSalaries());
 	}
 
 	/**
