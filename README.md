@@ -4,17 +4,23 @@
 
 ```sh
 # In paperfly root/folder:
-
-# Linux
-~$ find -name "*.java" > sources.txt && javac -d bin @sources.txt
+~$ mvn clean package
 ```
 
 ### How to run?
 
 ```sh
 # In paperfly root/folder:
-~$ cd ./bin && java view.Main
+~$ java -jar target/paperfly-1.0-SNAPSHOT.jar
 ```
+
+### How to test?
+
+```sh
+~$ mvn test
+```
+
+Requer JDK 21. As fontes ficam em `src/main/java` e os testes em `src/test/java`.
 
 ### development environment
 

@@ -1,1 +1,14 @@
-.vscode
+# build
+bin/
+target/
+*.class
+
+# base de dados serializada (dados locais, nao versionar)
+*.bin
+
+# editores
+.vscode/
+
+# relatorios gerados em tempo de execucao
+user_acess_report.txt
+user_acess_report.html
