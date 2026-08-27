@@ -107,8 +107,15 @@ public class Employee extends User {
 		+ getSalary());
 	}
 
-	public int compareTo(Employee employee) {
-    return getLogin().compareToIgnoreCase(employee.getLogin());
+	/**
+	 * Sobrescreve Comparable<User>.compareTo, que e o metodo que o TreeSet
+	 * realmente invoca. A anotacao @Override existe para que o compilador
+	 * reprove qualquer tentativa de trocar o parametro por Employee, que
+	 * viraria sobrecarga e voltaria a ser ignorada pela colecao.
+	 */
+	@Override
+	public int compareTo(User user) {
+    return getLogin().compareToIgnoreCase(user.getLogin());
 	}
 	
 	public Boolean compareAll(Employee employee) {
