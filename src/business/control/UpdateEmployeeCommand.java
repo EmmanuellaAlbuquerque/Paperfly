@@ -1,8 +1,10 @@
 package business.control;
 
+import java.util.ArrayList;
 import java.util.TreeSet;
 
 import business.model.Employee;
+import business.model.Salary;
 
 public class UpdateEmployeeCommand implements EmployeeCommand {
 	private TreeSet<Employee> employees = new TreeSet<Employee>();
@@ -23,6 +25,10 @@ public class UpdateEmployeeCommand implements EmployeeCommand {
 				value.setAddress(employee.getAddress());
 				value.setEmail(employee.getEmail());
 				value.setPhone(employee.getPhone());
+				// Copia defensiva: sem ela o Employee persistido compartilharia a
+				// lista com o objeto recebido. Sem esta linha o bonus calculado
+				// pelo Strategy (CalculateBonus*) nunca chegava ao arquivo.
+				value.setSalaries(new ArrayList<Salary>(employee.getSalaries()));
 			}
 		});
 		
