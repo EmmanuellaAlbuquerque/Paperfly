@@ -24,7 +24,7 @@ public class EmployeeSQLitePersistence implements IPersistence<Employee> {
   private final String databaseFile;
 
   public EmployeeSQLitePersistence() {
-    this(Database.DEFAULT_FILE);
+    this(Database.defaultFile());
   }
 
   public EmployeeSQLitePersistence(String databaseFile) {

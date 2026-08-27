@@ -26,7 +26,7 @@ public class UserSQLitePersistence implements IPersistence<User> {
   private final String databaseFile;
 
   public UserSQLitePersistence() {
-    this(Database.DEFAULT_FILE);
+    this(Database.defaultFile());
   }
 
   public UserSQLitePersistence(String databaseFile) {

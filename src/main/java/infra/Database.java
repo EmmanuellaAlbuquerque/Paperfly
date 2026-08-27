@@ -18,8 +18,26 @@ import java.sql.Statement;
 public final class Database {
   private static final String SCHEMA_RESOURCE = "/schema.sql";
 
-  /** Arquivo usado quando nenhum outro e informado. */
-  public static final String DEFAULT_FILE = "paperfly.db";
+  private static final String FALLBACK_FILE = "paperfly.db";
+
+  /**
+   * Arquivo usado quando nenhum outro é informado.
+   *
+   * Configurável pela propriedade {@code paperfly.database} ou pela variável
+   * de ambiente {@code PAPERFLY_DATABASE} — sem isso o banco fica preso ao
+   * diretório de execução, o que atrapalha tanto teste quanto deploy em
+   * volume montado. Lido a cada chamada, e não numa constante, para o teste
+   * poder apontar para um diretório temporário.
+   */
+  public static String defaultFile() {
+    String fromProperty = System.getProperty("paperfly.database");
+    if (fromProperty != null && !fromProperty.isBlank()) {
+      return fromProperty;
+    }
+
+    String fromEnv = System.getenv("PAPERFLY_DATABASE");
+    return (fromEnv == null || fromEnv.isBlank()) ? FALLBACK_FILE : fromEnv;
+  }
 
   private Database() {
   }

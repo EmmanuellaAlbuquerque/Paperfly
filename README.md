@@ -87,6 +87,49 @@ A troca da serialização binária por SQLite não exigiu nenhuma alteração em
 `business.control`: as implementações entram pelas fábricas em `infra`, por
 trás de `IPersistence<E>`.
 
+### API REST
+
+O mesmo `CompanyFacade` do console é exposto por HTTP com [Javalin](https://javalin.io).
+As rotas são finas: validam a entrada, chamam o Facade e traduzem para DTO —
+nenhuma regra de negócio mora nelas.
+
+```sh
+# porta padrão 7070, ou a variável PORT, ou o primeiro argumento
+~$ java -cp target/paperfly-1.0-SNAPSHOT-all.jar api.PaperflyApi 7070
+```
+
+Autenticação por token: `POST /api/login` devolve um token opaco que vai em
+`Authorization: Bearer <token>`. Enquanto não houver nenhum usuário cadastrado,
+o acesso é liberado para o cadastro inicial — mesma regra do console.
+
+| Método   | Rota                              | O que faz                                              |
+| :------- | :-------------------------------- | :----------------------------------------------------- |
+| `GET`    | `/api/health`                     | Público                                                 |
+| `POST`   | `/api/login`                      | Troca login e senha por um token                        |
+| `POST`   | `/api/logout`                     | Invalida o token                                        |
+| `GET`    | `/api/users`                      | Lista usuários                                          |
+| `POST`   | `/api/users`                      | Cadastra usuário                                        |
+| `DELETE` | `/api/users/{login}`              | Remove usuário                                          |
+| `POST`   | `/api/users/{login}/salaries`     | Registra salário                                        |
+| `GET`    | `/api/employees`                  | Lista empregados; `?fullname=` filtra                   |
+| `POST`   | `/api/employees`                  | Cadastra empregado, com o tipo de férias pelo Builder   |
+| `GET`    | `/api/employees/{id}`             | Consulta empregado                                      |
+| `POST`   | `/api/employees/{id}/salaries`    | Registra o salário base                                 |
+| `PUT`    | `/api/employees/{id}`             | Atualiza; com `bankOfHours` aplica a Strategy de bônus  |
+| `PUT`    | `/api/employees/{id}/vacation`    | Define férias pelo Builder                              |
+
+Nenhuma resposta carrega senha ou hash: as rotas devolvem DTOs, não as
+entidades. O caminho do banco sai da propriedade `paperfly.database` ou da
+variável `PAPERFLY_DATABASE`, o que permite apontar para um volume montado.
+
+Duas limitações assumidas: as sessões vivem em memória e morrem com o
+processo, e toda chamada passa por um lock, porque os controllers guardam
+`TreeSet` mutáveis que não são thread-safe. As duas coisas precisariam mudar
+antes de rodar mais de uma instância.
+
+`POST /api/employees/undo` não existe de propósito — ver o bug conhecido em
+`undoEmployeesUpdate`, que apaga empregados em vez de reverter a alteração.
+
 ### Diagrama de Classes
 
 ![uml](images/class-diagram.png)
