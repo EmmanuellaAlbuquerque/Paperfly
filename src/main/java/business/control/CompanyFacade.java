@@ -29,15 +29,15 @@ public class CompanyFacade {
     return userController.authenticate(login, password);
   }
 
-  public void addUsers(String[] param) {
-    userController.add(param);
+  public Boolean addUsers(String[] param) {
+    return userController.add(param);
   }
 
-  public void removeUsers(String login) {
-    userController.del(login);
+  public Boolean removeUsers(String login) {
+    return userController.del(login);
   }
 
-  public void registerNewSalary(String login, Salary salary) {
+  public Boolean registerNewSalary(String login, Salary salary) {
     User user = userController.containsLogin(login);
     if (user != null) {
       if (user.getSalaries() != null) {
@@ -49,12 +49,22 @@ public class CompanyFacade {
       salaryController.listAll();
       user.setSalaries(salaryController.getSalaries());
       userController.getDbConnection().saveInDatabase(userController.getUsers(), "database-users.bin");
+      return true;
     }
     else {
       System.out.println("Usuário não existe");
+      return false;
     }
   }
-   public void listAllAlphabetical() {
+   public java.util.TreeSet<User> getUsers() {
+    return userController.getUsers();
+  }
+
+  public User findUser(String login) {
+    return userController.containsLogin(login);
+  }
+
+  public void listAllAlphabetical() {
     userController.listAllAlphabetical();
   }
 

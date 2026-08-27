@@ -47,7 +47,7 @@ public class UserController {
       this.users = users;
   }
 
-  public void add(String[] param) {
+  public Boolean add(String[] param) {
     String login = param[0];
     String password = param[1];
     Date birthDate = new Date();
@@ -94,6 +94,7 @@ public class UserController {
     }
   
     dbConnection.saveInDatabase(users, "database-users.bin");
+    return canRegister;
   }
 
   public void listAll() {
@@ -142,9 +143,11 @@ public class UserController {
     return null;
   }
 
-  public void del(String login) {
+  public Boolean del(String login) {
     User user = containsLogin(login);
-    if (user != null) {
+    Boolean removed = user != null;
+
+    if (removed) {
       users.remove(user);
       System.out.println("Usuário removido com sucesso!");
     }
@@ -154,6 +157,7 @@ public class UserController {
 
     listAll();
     dbConnection.saveInDatabase(users, "database-users.bin");
+    return removed;
   }
 
   /**
