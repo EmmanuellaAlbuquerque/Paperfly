@@ -32,7 +32,7 @@
 
 ### Patterns Used (Padrões de Projeto)
 
-Quantidade de padrões: 8
+Quantidade de padrões: 9
 
 |      Padrão      |                                Onde foi utilizado                                 |
 | :--------------: | :-------------------------------------------------------------------------------: |
@@ -44,6 +44,7 @@ Quantidade de padrões: 8
 |     Command      |                     Atualizar, buscar e adicionar empregados                      |
 |     Memento      | Armazenar o estado de um empregado, possibilitando desfazer uma atualização feita |
 |     Strategy     |       Estratégia que define os bônus no salário, baseado no banco de horas        |
+|  Factory Method  |     Criação da persistência de usuários e de empregados (PersistenceFactory)      |
 
 ### Diagrama de Classes
 
