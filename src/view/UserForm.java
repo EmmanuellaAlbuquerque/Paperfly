@@ -10,13 +10,9 @@ import business.control.CompanyFacade;
 import business.model.Salary;
 
 public class UserForm {
-  public void menu() {
+  public void menu(Scanner input) {
     CompanyFacade companyFacade = CompanyFacade.getInstance();
     LoginAuthentication loginAuthentication;
-
-
-    Scanner menu = new Scanner (System.in);
-    Scanner input = new Scanner (System.in);
 
     while (true) {            
 
@@ -32,12 +28,10 @@ public class UserForm {
     System.out.print("=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-= \n");
     System.out.print("Digite uma opção: ");
 
-    int option = menu.nextInt();
+    int option = input.nextInt();
 
     if (option == 8) {
       System.out.print("\nbye.");
-      menu.close();
-      input.close();
       break;
     }
 

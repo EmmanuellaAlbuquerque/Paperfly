@@ -16,15 +16,12 @@ import business.model.DividedVacationBuilder;
 import business.model.VacationDirector;
 
 public class EmployeeForm {
-  public void menu() {
+  public void menu(Scanner input) {
 
 
     EmployeeController employeeController = new EmployeeController();
 
     Date date = new Date(1, 2, 1999);
-
-    Scanner menu = new Scanner (System.in);
-    Scanner input = new Scanner (System.in);
 
     while (true) {            
 
@@ -40,12 +37,10 @@ public class EmployeeForm {
     System.out.print("=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-= \n");
     System.out.print("Digite uma opção: ");
 
-    int option = menu.nextInt();
+    int option = input.nextInt();
 
     if (option == 8) {
       System.out.print("\nbye.");
-      menu.close();
-      input.close();
       break;
     }
 
