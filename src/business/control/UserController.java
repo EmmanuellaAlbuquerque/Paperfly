@@ -4,7 +4,9 @@ import java.util.TreeSet;
 
 import business.model.Date;
 import business.model.User;
+import business.model.UnifiedVacationBuilder;
 import business.model.Vacation;
+import business.model.VacationDirector;
 import business.templates.HTMLReport;
 import business.templates.TXTReport;
 import util.DateFormatException;
@@ -21,8 +23,7 @@ public class UserController {
   private PersistenceFactory<User> persistenceFactory = new UserPersistenceFactory();
   private IPersistence<User> iPersistence = persistenceFactory.createPersistence();
   private DBConnectionController<User> dbConnection = new DBConnectionController<User>(iPersistence);
-  Vacation vacation = new Vacation();
- 
+
 
   public UserController() {
     setUsers(dbConnection.loadFromDatabase("database-users.bin"));
@@ -72,7 +73,13 @@ public class UserController {
     }
 
     if (canRegister) {
-      User user = new User(vacation.getKindVacation(), password, login, birthDate);
+      // Ferias unificadas e o padrao de um usuario recem-criado. Construido pelo
+      // VacationDirector para que kindVacation nao seja gravado null.
+      VacationDirector vacationDirector = new VacationDirector(new UnifiedVacationBuilder());
+      vacationDirector.buildKindVacation();
+      Vacation vacation = vacationDirector.getVacation();
+
+      User user = new User(vacation.getKindVacation(), login, password, birthDate);
       users.add(user);
       System.out.println("User created.");
       
