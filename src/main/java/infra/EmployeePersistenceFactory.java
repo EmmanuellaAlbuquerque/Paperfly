@@ -6,6 +6,6 @@ public class EmployeePersistenceFactory implements PersistenceFactory<Employee> 
 
   @Override
 	public IPersistence<Employee> createPersistence() {
-    return new EmployeePersistence();
+    return new EmployeeSQLitePersistence();
 	}
 }

@@ -3,8 +3,10 @@ bin/
 target/
 *.class
 
-# base de dados serializada (dados locais, nao versionar)
+# bases de dados locais, nao versionar
 *.bin
+*.db
+*.db-journal
 
 # editores
 .vscode/

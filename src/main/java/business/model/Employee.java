@@ -1,5 +1,7 @@
 package business.model;
 
+import java.util.ArrayList;
+
 public class Employee extends User {
 
 	private static final long serialVersionUID = 1L;
@@ -16,6 +18,23 @@ public class Employee extends User {
 		this.address = address;
 		this.email = email;
 		this.phone = phone;
+	}
+
+	/**
+	 * Copia um empregado já persistido preservando o hash da senha — passar
+	 * getPassword() ao construtor trataria o hash como senha em claro e o
+	 * re-hashearia. É fábrica estática, e não construtor, porque copiar campo a
+	 * campo dentro de um construtor caracteriza 'this' escape para o compilador.
+	 */
+	public static Employee copyOf(Employee other) {
+		Employee copy = new Employee(other.getKindVacation(), other.getLogin(), null,
+			other.getBirthDate(), other.getFullname(), other.getAddress(),
+			other.getEmail(), other.getPhone());
+
+		copy.setPasswordHash(other.getPassword());
+		copy.setSalaries(new ArrayList<Salary>(other.getSalaries()));
+		copy.setBankOfHours(other.getBankOfHours());
+		return copy;
 	}
 
 	/**
@@ -91,7 +110,6 @@ public class Employee extends User {
 	@Override
   public String toString() {
 		return ("Login: " + getLogin() 
-		+ " Password: " + getPassword()  
 		+ " Birth date: " 
 		+ getBirthDate().showDate() 
 		+ " Fullname: " 

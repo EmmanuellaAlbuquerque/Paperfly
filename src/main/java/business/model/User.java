@@ -3,6 +3,8 @@ package business.model;
 import java.io.Serializable;
 import java.util.ArrayList;
 
+import util.PasswordHasher;
+
 public class User implements Serializable, Comparable<User>, IUser {
 
   private static final long serialVersionUID = 1L;
@@ -12,9 +14,14 @@ public class User implements Serializable, Comparable<User>, IUser {
   private ArrayList<Salary> salaries = new ArrayList<Salary>();
   private String kindVacation;
 
+  /**
+   * O parâmetro password é a senha em claro: fica guardada como hash. Para
+   * copiar um usuário já persistido use setPasswordHash, que não re-aplica o
+   * hash sobre um hash.
+   */
   public User(String kindVacation, String login, String password, Date birthDate) {
     this.login = login;
-    this.password = password;
+    this.password = (password == null) ? null : PasswordHasher.hash(password);
     this.birthDate = birthDate;
     this.kindVacation = kindVacation;
   }
@@ -34,17 +41,25 @@ public class User implements Serializable, Comparable<User>, IUser {
   }
 
   /**
-   * @return String return the password
+   * @return String o hash da senha, nunca a senha em claro
    */
   public String getPassword() {
     return password;
   }
 
   /**
-   * @param password the password to set
+   * @param password a senha em claro, que será guardada como hash
    */
   public void setPassword(String password) {
-    this.password = password;
+    this.password = (password == null) ? null : PasswordHasher.hash(password);
+  }
+
+  /**
+   * @param passwordHash um hash já pronto, usado ao copiar um usuário
+   *                     persistido sem re-aplicar o hash sobre ele
+   */
+  public final void setPasswordHash(String passwordHash) {
+    this.password = passwordHash;
   }
 
   /**
@@ -80,7 +95,7 @@ public class User implements Serializable, Comparable<User>, IUser {
    * modelo para que a troca por hash altere um lugar so.
    */
   public Boolean matchesPassword(String rawPassword) {
-    return password != null && password.equals(rawPassword);
+    return PasswordHasher.matches(rawPassword, password);
   }
 
   public int compareTo(User user) {
@@ -89,7 +104,7 @@ public class User implements Serializable, Comparable<User>, IUser {
 
   @Override
   public String toString() {
-    return ("Login: " + getLogin() + " Password: " + getPassword() + " Birth date: " + getBirthDate().showDate()
+    return ("Login: " + getLogin() + " Birth date: " + getBirthDate().showDate()
         + " Vacation: " + getKindVacation() + " Salary: " + getSalaries());
   }
 
@@ -103,7 +118,7 @@ public class User implements Serializable, Comparable<User>, IUser {
   /**
    * @param salaries the salaries to set
    */
-  public void setSalaries(ArrayList<Salary> salaries) {
+  public final void setSalaries(ArrayList<Salary> salaries) {
     this.salaries = salaries;
   }
 

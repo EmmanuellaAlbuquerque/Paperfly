@@ -69,11 +69,10 @@ public class EmployeeForm {
         }
         System.out.println("Atual -> " + stored.toString());
 
-        Employee employee = new Employee(stored.getKindVacation(), stored.getLogin(),
-          stored.getPassword(), stored.getBirthDate(), stored.getFullname(),
-          console.readText("Novo endereço: "),
-          console.readText("Novo e-mail: "),
-          console.readText("Novo telefone: "));
+        Employee employee = Employee.copyOf(stored);
+        employee.setAddress(console.readText("Novo endereço: "));
+        employee.setEmail(console.readText("Novo e-mail: "));
+        employee.setPhone(console.readText("Novo telefone: "));
 
         // O salario atual so e perguntado quando ainda nao existe historico;
         // caso contrario a base e o ultimo registrado, senao a lista duplicaria
@@ -138,11 +137,8 @@ public class EmployeeForm {
 
         Vacation vacation = buildVacation(console);
 
-        Employee employee = new Employee(vacation.getKindVacation(), stored.getLogin(),
-          stored.getPassword(), stored.getBirthDate(), stored.getFullname(),
-          stored.getAddress(), stored.getEmail(), stored.getPhone());
-        employee.setSalaries(new ArrayList<Salary>(stored.getSalaries()));
-        employee.setBankOfHours(stored.getBankOfHours());
+        Employee employee = Employee.copyOf(stored);
+        employee.setKindVacation(vacation.getKindVacation());
 
         employeeController.update(employee);
         System.out.println("usuario: " + employee.getFullname()

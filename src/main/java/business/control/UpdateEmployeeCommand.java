@@ -19,7 +19,7 @@ public class UpdateEmployeeCommand implements EmployeeCommand {
 	public TreeSet<Employee> execute(Employee employee) {
     employees.forEach((value) -> {
       if (value.compareTo(employee) == 0) {
-				value.setPassword(employee.getPassword());
+				value.setPasswordHash(employee.getPassword());
 				value.setBirthDate(employee.getBirthDate());
 				// value.setFullname(employee.getFullname());
 				value.setAddress(employee.getAddress());

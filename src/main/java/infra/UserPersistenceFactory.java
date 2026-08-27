@@ -6,6 +6,6 @@ public class UserPersistenceFactory implements PersistenceFactory<User> {
 
 	@Override
 	public IPersistence<User> createPersistence() {
-    return new UserPersistence();
+    return new UserSQLitePersistence();
 	}
 }
