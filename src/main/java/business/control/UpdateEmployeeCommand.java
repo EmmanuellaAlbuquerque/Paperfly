@@ -29,6 +29,10 @@ public class UpdateEmployeeCommand implements EmployeeCommand {
 				// lista com o objeto recebido. Sem esta linha o bonus calculado
 				// pelo Strategy (CalculateBonus*) nunca chegava ao arquivo.
 				value.setSalaries(new ArrayList<Salary>(employee.getSalaries()));
+				// Sem estas duas linhas "definir ferias" e o saldo do banco de horas
+				// eram calculados e descartados na gravacao.
+				value.setKindVacation(employee.getKindVacation());
+				value.setBankOfHours(employee.getBankOfHours());
 			}
 		});
 		

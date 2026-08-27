@@ -21,6 +21,14 @@ public class CompanyFacade {
     return instance;
   }
 
+  public Boolean hasRegisteredUsers() {
+    return userController.hasRegisteredUsers();
+  }
+
+  public Boolean authenticate(String login, String password) {
+    return userController.authenticate(login, password);
+  }
+
   public void addUsers(String[] param) {
     userController.add(param);
   }

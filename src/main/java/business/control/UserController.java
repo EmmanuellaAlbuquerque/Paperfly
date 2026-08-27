@@ -120,6 +120,19 @@ public class UserController {
     });
   }
 
+  public Boolean hasRegisteredUsers() {
+    return !users.isEmpty();
+  }
+
+  /**
+   * Confere login e senha contra a base. Retorna false para login inexistente
+   * e para senha errada, sem distinguir os dois casos.
+   */
+  public Boolean authenticate(String login, String password) {
+    User user = containsLogin(login);
+    return user != null && user.matchesPassword(password);
+  }
+
   public User containsLogin(String login){
     for(User user : users) {
       if(user.getLogin().equals(login)){

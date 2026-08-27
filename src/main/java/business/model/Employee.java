@@ -102,6 +102,8 @@ public class Employee extends User {
 		+ getEmail()
 		+ " Phone: " 
 		+ getPhone() 
+		+ " Vacation: "
+		+ getKindVacation()
 		+ " Bank of hours: "
 		+ getBankOfHours()
 		+ " Salary: " 

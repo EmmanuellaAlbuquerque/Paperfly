@@ -2,28 +2,25 @@ package view;
 
 import java.util.ArrayList;
 import java.util.Random;
-import java.util.Scanner;
 
 import business.control.EmployeeController;
 import business.model.CalculateBonus;
+import business.model.CalculateBonusDecrease;
 import business.model.CalculateBonusIncrease;
 import business.model.Date;
+import business.model.DividedVacationBuilder;
 import business.model.Employee;
 import business.model.Salary;
-import business.model.Vacation;
 import business.model.UnifiedVacationBuilder;
-import business.model.DividedVacationBuilder;
+import business.model.Vacation;
 import business.model.VacationDirector;
 
 public class EmployeeForm {
-  public void menu(Scanner input) {
-
+  public void menu(ConsoleInput console) {
 
     EmployeeController employeeController = new EmployeeController();
 
-    Date date = new Date(1, 2, 1999);
-
-    while (true) {            
+    while (true) {
 
     System.out.print("\n\n=-=-=-=-=-=-=-=-=-=-=-=-=-= MENU =-=-=-=-=-=-=-=-=-=-=-=-=-= \n");
     System.out.print("1 - ADICIONAR EMPREGADO \n");
@@ -33,99 +30,162 @@ public class EmployeeForm {
     System.out.print("5 - DEFINIR FÉRIAS \n");
     System.out.print("6 - DESFAZER ÚLTIMA ALTERAÇÃO \n");
     System.out.print("7 - GET EMPLOYEE SET \n");
-    System.out.print("8 - SAIR \n");
+    System.out.print("8 - VOLTAR \n");
     System.out.print("=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-= \n");
-    System.out.print("Digite uma opção: ");
 
-    int option = input.nextInt();
+    int option = console.readIntInRange("Digite uma opção: ", 1, 8);
 
     if (option == 8) {
-      System.out.print("\nbye.");
-      break;
+      return;
     }
 
     switch (option) {
-      case 1:
+      case 1: {
         System.out.println("\nAdicionar Empregado");
 
-        employeeController.add("Divididas", generateRandomEmployeeID(), "123", date, generateRandomFullname(), "Rua J", "teste@gmail.com", "9878-7543");
-        break;
+        Vacation vacation = buildVacation(console);
+        // O ID e atribuido pelo sistema, nao digitado.
+        String employeeId = generateRandomEmployeeID();
 
-      case 2:
+        String fullname = console.readText("Nome completo: ");
+        String password = console.readPassword("Senha: ");
+        Date birthDate = console.readBirthDate();
+        String address = console.readText("Endereço: ");
+        String email = console.readText("E-mail: ");
+        String phone = console.readText("Telefone: ");
+
+        employeeController.add(vacation.getKindVacation(), employeeId, password, birthDate,
+          fullname, address, email, phone);
+        System.out.println("Empregado cadastrado com o ID " + employeeId + ".");
+        break;
+      }
+
+      case 2: {
         System.out.println("\nAtualizar Empregado");
 
-        Employee employee = new Employee("Unificadas","RYVWOUGRY-2094", "123", date, "Mathias Firmino Andrade", "Rua J. Sales", "teste@gmail.com", "9878-7543");
-        
-        ArrayList<Salary> salaries = new ArrayList<Salary>();
-        Salary actualSalary = new Salary(5000, 1);
-        salaries.add(actualSalary);
-        employee.setSalaries(salaries);
- 
-        CalculateBonus calculateBonusStrategy = new CalculateBonusIncrease();
+        Employee stored = findEmployee(console, employeeController);
+        if (stored == null) {
+          break;
+        }
+        System.out.println("Atual -> " + stored.toString());
 
-        Salary newSalary = new Salary(calculateBonusStrategy.CalculateBankOfHoursBonus(employee) + actualSalary.getPrice(), 2);
-        salaries.add(newSalary);
+        Employee employee = new Employee(stored.getKindVacation(), stored.getLogin(),
+          stored.getPassword(), stored.getBirthDate(), stored.getFullname(),
+          console.readText("Novo endereço: "),
+          console.readText("Novo e-mail: "),
+          console.readText("Novo telefone: "));
+
+        // O salario atual so e perguntado quando ainda nao existe historico;
+        // caso contrario a base e o ultimo registrado, senao a lista duplicaria
+        // a cada atualizacao.
+        ArrayList<Salary> salaries = new ArrayList<Salary>(stored.getSalaries());
+        Salary actualSalary;
+
+        if (salaries.isEmpty()) {
+          actualSalary = new Salary(console.readPositiveDouble("Salário atual: "),
+            console.readInt("Anos de trabalho: "));
+          salaries.add(actualSalary);
+        } else {
+          actualSalary = salaries.get(salaries.size() - 1);
+          System.out.println("Salário atual: " + actualSalary.toString());
+        }
+
+        employee.setBankOfHours(console.readInt("Saldo do banco de horas (+ extra / - devidas): "));
         employee.setSalaries(salaries);
-        System.out.println(employee.getSalaries());
+
+        // A estrategia e escolhida pelo sinal do saldo. Antes o formulario
+        // instanciava CalculateBonusIncrease fixo, o que esvaziava o Strategy.
+        CalculateBonus calculateBonusStrategy = employee.getBankOfHours() >= 0
+          ? new CalculateBonusIncrease()
+          : new CalculateBonusDecrease();
+
+        double bonus = calculateBonusStrategy.CalculateBankOfHoursBonus(employee);
+        System.out.println("Estratégia: " + calculateBonusStrategy.getClass().getSimpleName()
+          + " | bônus: " + bonus);
+
+        if (bonus != 0) {
+          salaries.add(new Salary(actualSalary.getPrice() + bonus, actualSalary.getYearsOfWork() + 1));
+          employee.setSalaries(salaries);
+        }
+
         employeeController.update(employee);
         break;
+      }
 
       case 3:
         System.out.println("\nListar Empregados");
         employeeController.listAll(employeeController.getEmployees());
         break;
 
-      case 4:
+      case 4: {
         System.out.println("\nPesquisar Empregados");
 
-        Employee employeeSearch = new Employee("default", "default", "123", date, generateRandomFullname(), "default", "default", "default");
+        String fullname = console.readText("Nome completo: ");
+        Employee employeeSearch = new Employee("default", "default", "default", new Date(1, 1, 2000),
+          fullname, "default", "default", "default");
         System.out.println("Pesquisando: " + employeeSearch.getFullname() + " ...");
         employeeController.search(employeeSearch);
         break;
-      
-      case 5:{
-        int kind;
-        System.out.print("\nDefinir tipo de férias");
-        System.out.print("\ntipo: (1)Unificadas ou (2)Divididas\n");
-        kind = input.nextInt();
-          if(kind==1){
-            VacationDirector vacBuilder = new VacationDirector(new UnifiedVacationBuilder());
-            vacBuilder.buildKindVacation();
-            Vacation vacation = vacBuilder.getVacation();
-            
-            Employee employee1 = new Employee(vacation.getKindVacation(),"H44QW4R7J-3085", "canad", date, "Mathias Firmino Andrade", "Rua J. Sales", "teste@gmail.com", "9878-7543");
-            employeeController.update(employee1);
-            System.out.println("usuario: " + employee1.getFullname()+"\nférias: " + vacation.getKindVacation());
+      }
 
-            } 
-          if(kind==2){
-            VacationDirector vacBuilder = new VacationDirector(new DividedVacationBuilder());
-            vacBuilder.buildKindVacation();
-            Vacation vacation = vacBuilder.getVacation();
-            
-            Employee employee2 = new Employee(vacation.getKindVacation(),"H44QW4R7J-3085", "canad", date, "Mathias Firmino Andrade", "Rua J. Sales", "teste@gmail.com", "9878-7543");
-            employeeController.update(employee2);
-            System.out.println("usuario: " + employee2.getFullname()+"\nférias: " + vacation.getKindVacation());
-            }
-          }
+      case 5: {
+        System.out.println("\nDefinir tipo de férias");
+
+        Employee stored = findEmployee(console, employeeController);
+        if (stored == null) {
+          break;
+        }
+
+        Vacation vacation = buildVacation(console);
+
+        Employee employee = new Employee(vacation.getKindVacation(), stored.getLogin(),
+          stored.getPassword(), stored.getBirthDate(), stored.getFullname(),
+          stored.getAddress(), stored.getEmail(), stored.getPhone());
+        employee.setSalaries(new ArrayList<Salary>(stored.getSalaries()));
+        employee.setBankOfHours(stored.getBankOfHours());
+
+        employeeController.update(employee);
+        System.out.println("usuario: " + employee.getFullname()
+          + "\nférias: " + vacation.getKindVacation());
         break;
+      }
 
       case 6:
         System.out.println("\nDesfazer última alteração");
-
         employeeController.undoEmployeesUpdate();
         break;
 
       case 7:
         System.out.println("\nEmployee SET");
-
         employeeController.listAll(employeeController.getEmployeesSet());
         break;
-          
+
       default:
-          System.out.print("\nOpção inválida!");
-          break;
+        System.out.print("\nOpção inválida!");
+        break;
     }}
+  }
+
+  /** Builder de férias: o tipo escolhido define qual construtor concreto roda. */
+  private Vacation buildVacation(ConsoleInput console) {
+    int kind = console.readIntInRange("Tipo de férias: (1) Unificadas ou (2) Divididas: ", 1, 2);
+
+    VacationDirector vacationDirector = kind == 1
+      ? new VacationDirector(new UnifiedVacationBuilder())
+      : new VacationDirector(new DividedVacationBuilder());
+
+    vacationDirector.buildKindVacation();
+    return vacationDirector.getVacation();
+  }
+
+  private Employee findEmployee(ConsoleInput console, EmployeeController employeeController) {
+    String employeeId = console.readText("ID do empregado: ");
+    Employee stored = employeeController.returnEmployee(employeeId, employeeController.getEmployees());
+
+    if (stored == null) {
+      System.out.println("Empregado não encontrado: " + employeeId);
+    }
+    return stored;
   }
 
   public static String generateRandomEmployeeID() {
@@ -138,15 +198,5 @@ public class EmployeeForm {
       sb.append(AlphaNumericString.charAt(index)); 
     } 
     return sb.toString() + "-" + finalNumbers;
-  }
-
-  public String generateRandomFullname() {
-    ArrayList<String> names = new ArrayList<String>();
-    names.add("Madalena Santos");
-    names.add("Mathias Firmino");
-    names.add("Ana Bento de Sá");
-    int index = (int)(names.size() * Math.random());
-
-    return names.get(index);
   }
 }

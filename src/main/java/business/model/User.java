@@ -61,6 +61,28 @@ public class User implements Serializable, Comparable<User>, IUser {
     this.birthDate = birthDate;
   }
 
+  /**
+   * @return String return the kindVacation
+   */
+  public String getKindVacation() {
+    return kindVacation;
+  }
+
+  /**
+   * @param kindVacation the kindVacation to set
+   */
+  public void setKindVacation(String kindVacation) {
+    this.kindVacation = kindVacation;
+  }
+
+  /**
+   * Confere a senha informada contra a armazenada. Existe como metodo do
+   * modelo para que a troca por hash altere um lugar so.
+   */
+  public Boolean matchesPassword(String rawPassword) {
+    return password != null && password.equals(rawPassword);
+  }
+
   public int compareTo(User user) {
     return this.login.compareToIgnoreCase(user.getLogin());
   }
@@ -68,7 +90,7 @@ public class User implements Serializable, Comparable<User>, IUser {
   @Override
   public String toString() {
     return ("Login: " + getLogin() + " Password: " + getPassword() + " Birth date: " + getBirthDate().showDate()
-        + " Salary: " + getSalaries());
+        + " Vacation: " + getKindVacation() + " Salary: " + getSalaries());
   }
 
   /**
