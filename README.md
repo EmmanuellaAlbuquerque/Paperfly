@@ -14,6 +14,20 @@
 ~$ java -jar target/paperfly-1.0-SNAPSHOT.jar
 ```
 
+### Distribuição
+
+`mvn package` também gera `target/paperfly-1.0-SNAPSHOT-all.jar`, um único
+arquivo com o driver JDBC embutido. É o artefato que se entrega: basta ele e
+um JRE 21.
+
+```sh
+~$ java -jar paperfly-1.0-SNAPSHOT-all.jar
+```
+
+O banco `paperfly.db` é criado na pasta de onde o comando roda, junto com os
+relatórios `user_acess_report.txt` e `.html`. Na primeira execução, sem nenhum
+usuário cadastrado, o acesso é liberado para o cadastro inicial.
+
 ### How to test?
 
 ```sh
