@@ -1,5 +1,6 @@
 package util;
 
+import business.model.Date;
 import business.model.User;
 import java.util.Comparator;
 
@@ -7,25 +8,24 @@ public class ComparatorDate implements Comparator<User> {
 
 	@Override
 	public int compare(User user1, User user2) {
+		Date birthDate1 = user1.getBirthDate();
+		Date birthDate2 = user2.getBirthDate();
 
-		int day = (user1.getBirthDate().getDay() - user2.getBirthDate().getDay());
-		int month = (user1.getBirthDate().getMonth() - user2.getBirthDate().getMonth());
-		int year = (user1.getBirthDate().getYear() - user2.getBirthDate().getYear());
+		// Ordem decrescente: a data de nascimento mais recente vem primeiro.
+		int result = Integer.compare(birthDate2.getYear(), birthDate1.getYear());
 
-		int result = 0;
-
-		if (year > 0) {
-			result = -1;
-			if (year > 0 && month > 0 && day > 0) {
-				result = -1;
-			}
-		}
-		else {
-			result = 1;
+		if (result == 0) {
+			result = Integer.compare(birthDate2.getMonth(), birthDate1.getMonth());
 		}
 
-		if (year == 0 && month == 0 && day > 0) {
-			result = -1;
+		if (result == 0) {
+			result = Integer.compare(birthDate2.getDay(), birthDate1.getDay());
+		}
+
+		// Desempate por login. Sem ele o TreeSet trataria dois usuarios nascidos
+		// na mesma data como o mesmo elemento e descartaria um deles.
+		if (result == 0) {
+			result = user1.getLogin().compareToIgnoreCase(user2.getLogin());
 		}
 
 		return result;
