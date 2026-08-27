@@ -10,24 +10,17 @@ public class CalculateBonusIncrease implements CalculateBonus {
 
 	@Override
 	public double CalculateBankOfHoursBonus(Employee employee) {
-    ArrayList<Salary> salaries;
-    if (employee.getSalaries().size() > 0) {
-      salaries = employee.getSalaries();
-      int index = salaries.size() - 1;
-      Salary salary = salaries.get(index);
-      if (catchOvertime(salary.getPrice())) {
-        return calculatesPercentage(salary);
-      }
+    ArrayList<Salary> salaries = employee.getSalaries();
+
+    if (salaries.isEmpty() || !catchOvertime(employee)) {
+      return 0;
     }
-    else {
-      salaries = new ArrayList<Salary>();
-    }
-		return 0;
+
+    return calculatesPercentage(salaries.get(salaries.size() - 1));
   }
-  
-  private Boolean catchOvertime(double price) {
-    // Calculate Bank Of Hours Bonus for overtime
-    return true;
+
+  private Boolean catchOvertime(Employee employee) {
+    return employee.getBankOfHours() > 0;
   }
 
   private double calculatesPercentage(Salary salary) {

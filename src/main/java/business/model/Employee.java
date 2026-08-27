@@ -10,6 +10,8 @@ public class Employee extends User {
 	private String email;
 	private String phone;
 	private ArrayList<Salary> salaries = new ArrayList<Salary>();
+	/** Saldo do banco de horas: positivo e hora extra, negativo e hora devida. */
+	private int bankOfHours;
 
 	public Employee(String kindVacation, String employeeId, String password, Date birthDate, String fullname, String address, String email, String phone) {
 		super(kindVacation, employeeId, password, birthDate);
@@ -73,6 +75,20 @@ public class Employee extends User {
 	 */
 	public void setPhone(String phone) {
 			this.phone = phone;
+	}
+
+	/**
+	 * @return int return the bankOfHours
+	 */
+	public int getBankOfHours() {
+			return bankOfHours;
+	}
+
+	/**
+	 * @param bankOfHours the bankOfHours to set
+	 */
+	public void setBankOfHours(int bankOfHours) {
+			this.bankOfHours = bankOfHours;
 	}
 
 	/**
