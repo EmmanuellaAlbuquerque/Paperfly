@@ -27,7 +27,7 @@ public class HandlePersistence<E> {
     }
   }
 
-  public TreeSet<E> readBinaryFile(String filename) throws IOException {
+  public TreeSet<E> readBinaryFile(String filename) throws IOException, ClassNotFoundException {
     TreeSet<E> users = new TreeSet<E>();
     try {
       File file = new File(filename);
@@ -39,7 +39,7 @@ public class HandlePersistence<E> {
     } catch(IOException errorIO) {
         throw errorIO;
     } catch(ClassNotFoundException errorClass) {
-        System.out.printf("ClassNotFoundException error: %s", errorClass.getMessage());
+        throw errorClass;
     }
     return(users);
   }
@@ -47,15 +47,19 @@ public class HandlePersistence<E> {
   public TreeSet<E> load(String filename) throws InfraException {
     TreeSet<E> usersFile = new TreeSet<E>();
 
+    // Arquivo ausente e primeira execução, não é erro: distingue esse caso de
+    // um arquivo presente porém ilegível, que sobe como InfraException.
+    if (!new File(filename).exists()) {
+      System.out.println("Arquivo '" + filename + "' ainda não existe. Iniciando base vazia.");
+      return usersFile;
+    }
+
     try {
       usersFile = readBinaryFile(filename);
       System.out.println("Carregando...<users>");
 
-    } catch (IOException e) {
-    // System.out.printf("Não foi possível carregar os usuários.");
-      throw new InfraException("Não foi possível carregar os usuários.");
-    // e.printStackTrace();
-      // throw e;
+    } catch (IOException | ClassNotFoundException e) {
+      throw new InfraException("Não foi possível carregar os usuários.", e);
     }
     return usersFile;
   }
