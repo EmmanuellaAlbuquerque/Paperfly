@@ -113,6 +113,8 @@ public class EmployeeForm {
             System.out.println("usuario: " + employee2.getFullname()+"\nférias: " + vacation.getKindVacation());
             }
           }
+        break;
+
       case 6:
         System.out.println("\nDesfazer última alteração");
 
